@@ -1,0 +1,110 @@
+export type Sex = "male" | "female";
+
+export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
+
+export type ProfileMetrics = {
+  sex: Sex;
+  weightKg: number;
+  heightCm: number;
+  age: number;
+};
+
+export type TargetMetrics = ProfileMetrics & {
+  activityLevel: ActivityLevel;
+};
+
+export type MacroTotals = {
+  calories: number;
+  carbs: number;
+  protein: number;
+  fat: number;
+};
+
+export type MealLike = MacroTotals & {
+  eatenAt: Date;
+};
+
+export type DateRange = {
+  start: Date;
+  end: Date;
+};
+
+export const activityFactors: Record<ActivityLevel, number> = {
+  sedentary: 1.2,
+  light: 1.375,
+  moderate: 1.55,
+  active: 1.725,
+  very_active: 1.9,
+};
+
+export function calculateBmr(metrics: ProfileMetrics): number {
+  const base = 10 * metrics.weightKg + 6.25 * metrics.heightCm - 5 * metrics.age;
+  return Math.round(metrics.sex === "male" ? base + 5 : base - 161);
+}
+
+export function getActivityFactor(activityLevel: ActivityLevel): number {
+  return activityFactors[activityLevel];
+}
+
+export function calculateDailyTarget(metrics: TargetMetrics): number {
+  return Math.round(calculateBmr(metrics) * getActivityFactor(metrics.activityLevel));
+}
+
+export function calculateMacroTargets(calories: number): Omit<MacroTotals, "calories"> {
+  return {
+    protein: Math.round((calories * 0.3) / 4),
+    carbs: Math.round((calories * 0.4) / 4),
+    fat: Math.round((calories * 0.3) / 9),
+  };
+}
+
+export function aggregateMeals(meals: MealLike[], range: DateRange): MacroTotals {
+  return meals
+    .filter((meal) => meal.eatenAt >= range.start && meal.eatenAt < range.end)
+    .reduce<MacroTotals>(
+      (totals, meal) => ({
+        calories: totals.calories + meal.calories,
+        carbs: totals.carbs + meal.carbs,
+        protein: totals.protein + meal.protein,
+        fat: totals.fat + meal.fat,
+      }),
+      { calories: 0, carbs: 0, protein: 0, fat: 0 },
+    );
+}
+
+export function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+export function startOfNextDay(date: Date): Date {
+  const start = startOfDay(date);
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+}
+
+export function startOfWeek(date: Date): Date {
+  const start = startOfDay(date);
+  const day = start.getDay();
+  const mondayOffset = day === 0 ? -6 : 1 - day;
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() + mondayOffset);
+}
+
+export function startOfNextWeek(date: Date): Date {
+  const start = startOfWeek(date);
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+}
+
+export function startOfMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+export function startOfNextMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth() + 1, 1);
+}
+
+export function getDashboardRanges(date: Date) {
+  return {
+    day: { start: startOfDay(date), end: startOfNextDay(date) },
+    week: { start: startOfWeek(date), end: startOfNextWeek(date) },
+    month: { start: startOfMonth(date), end: startOfNextMonth(date) },
+  };
+}

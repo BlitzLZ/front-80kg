@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id            Int      @id @default(1)
+  heightCm      Float
+  weightKg      Float
+  age           Int
+  sex           String
+  activityLevel String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Meal {
+  id        Int      @id @default(autoincrement())
+  name      String
+  calories  Float
+  carbs     Float
+  protein   Float
+  fat       Float
+  eatenAt   DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
