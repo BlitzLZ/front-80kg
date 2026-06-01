@@ -2,6 +2,8 @@ export type Sex = "male" | "female";
 
 export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
 
+export type DietMode = "normal" | "keto";
+
 export type ProfileMetrics = {
   sex: Sex;
   weightKg: number;
@@ -18,6 +20,20 @@ export type MacroTotals = {
   carbs: number;
   protein: number;
   fat: number;
+};
+
+export type DietMacroTargets = Omit<MacroTotals, "calories"> & {
+  mode: DietMode;
+  carbLimit: number;
+  proteinBasis: "calorie_split" | "lean_mass";
+  fatBasis: "calorie_split" | "remaining_calories_cap";
+};
+
+export type DietMacroInput = {
+  mode: DietMode;
+  dailyCalories: number;
+  weightKg: number;
+  bodyFatPercent: number;
 };
 
 export type MealLike = MacroTotals & {
@@ -57,6 +73,33 @@ export function calculateMacroTargets(calories: number): Omit<MacroTotals, "calo
     protein: Math.round((calories * 0.3) / 4),
     carbs: Math.round((calories * 0.4) / 4),
     fat: Math.round((calories * 0.3) / 9),
+  };
+}
+
+export function calculateDietMacroTargets(input: DietMacroInput): DietMacroTargets {
+  if (input.mode === "normal") {
+    return {
+      ...calculateMacroTargets(input.dailyCalories),
+      mode: "normal",
+      carbLimit: Math.round((input.dailyCalories * 0.4) / 4),
+      proteinBasis: "calorie_split",
+      fatBasis: "calorie_split",
+    };
+  }
+
+  const leanMassKg = input.weightKg * (1 - input.bodyFatPercent / 100);
+  const protein = Math.round(leanMassKg * 1.2);
+  const carbs = 25;
+  const remainingCalories = Math.max(0, input.dailyCalories - protein * 4 - carbs * 4);
+
+  return {
+    protein,
+    carbs,
+    fat: Math.round(remainingCalories / 9),
+    mode: "keto",
+    carbLimit: carbs,
+    proteinBasis: "lean_mass",
+    fatBasis: "remaining_calories_cap",
   };
 }
 

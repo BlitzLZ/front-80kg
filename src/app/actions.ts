@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { parseDecimalInput, type ActivityLevel, type Sex } from "@/lib/nutrition";
+import { parseDecimalInput, type ActivityLevel, type DietMode, type Sex } from "@/lib/nutrition";
 
 const activityLevels = ["sedentary", "light", "moderate", "active", "very_active"] as const;
 const sexes = ["male", "female"] as const;
+const dietModes = ["normal", "keto"] as const;
 
 function readNumber(formData: FormData, key: string): number {
   return parseDecimalInput(formData.get(key));
@@ -31,6 +32,13 @@ function parseActivity(value: FormDataEntryValue | null): ActivityLevel {
   throw new Error("Invalid activity level");
 }
 
+function parseDietMode(value: FormDataEntryValue | null): DietMode {
+  if (typeof value === "string" && dietModes.includes(value as DietMode)) {
+    return value as DietMode;
+  }
+  throw new Error("Invalid diet mode");
+}
+
 function parseMealDate(formData: FormData): Date {
   const date = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "");
@@ -47,15 +55,18 @@ export async function saveProfile(formData: FormData) {
   const age = Math.round(readNumber(formData, "age"));
   const sex = parseSex(formData.get("sex"));
   const activityLevel = parseActivity(formData.get("activityLevel"));
+  const dietMode = parseDietMode(formData.get("dietMode"));
+  const bodyFatPercent = readNumber(formData, "bodyFatPercent");
 
   validateRange(heightCm, 100, 250, "Height");
   validateRange(weightKg, 30, 300, "Weight");
   validateRange(age, 13, 100, "Age");
+  validateRange(bodyFatPercent, 3, 70, "Body fat");
 
   await prisma.profile.upsert({
     where: { id: 1 },
-    create: { id: 1, heightCm, weightKg, age, sex, activityLevel },
-    update: { heightCm, weightKg, age, sex, activityLevel },
+    create: { id: 1, heightCm, weightKg, age, sex, activityLevel, dietMode, bodyFatPercent },
+    update: { heightCm, weightKg, age, sex, activityLevel, dietMode, bodyFatPercent },
   });
 
   revalidatePath("/");

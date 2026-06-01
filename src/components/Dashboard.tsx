@@ -1,17 +1,17 @@
 import type { Meal, Profile } from "@prisma/client";
-import { Activity, Flame, Scale, Target } from "lucide-react";
+import { Activity, Flame, Scale, Target, Zap } from "lucide-react";
 import { Gauge } from "@/components/Gauge";
 import { MacroChart } from "@/components/MacroChart";
 import { MealForm } from "@/components/MealForm";
 import { MealHistory } from "@/components/MealHistory";
 import { ProfileForm } from "@/components/ProfileForm";
-import { calculateDeficit, calculatePeriodTarget, type MacroTotals } from "@/lib/nutrition";
+import { calculateDeficit, calculatePeriodTarget, type DietMacroTargets, type MacroTotals } from "@/lib/nutrition";
 
 type DashboardProps = {
   profile: Profile | null;
   meals: Meal[];
   targetCalories: number;
-  macroTargets: Omit<MacroTotals, "calories">;
+  macroTargets: DietMacroTargets;
   totals: {
     day: MacroTotals;
     week: MacroTotals;
@@ -42,6 +42,14 @@ export function Dashboard({
     month: calculateDeficit(monthTarget, totals.month.calories),
     total: calculateDeficit(totalTarget, allTimeTotal.calories),
   };
+  const macroRows = [
+    { label: "Carbos", value: totals.day.carbs, target: macroTargets.carbs, unit: "g" },
+    { label: "Proteina", value: totals.day.protein, target: macroTargets.protein, unit: "g" },
+    { label: "Grasas", value: totals.day.fat, target: macroTargets.fat, unit: "g" },
+  ];
+  const fatEnergyEstimate = Math.max(0, deficits.day);
+  const bodyFatBurnedGrams = Math.round(fatEnergyEstimate / 7.7);
+  const isKeto = macroTargets.mode === "keto";
 
   return (
     <main className="app-shell">
@@ -65,6 +73,10 @@ export function Dashboard({
           <div>
             <Scale size={20} />
             <span>{profile ? `${profile.weightKg} kg` : "Sin metricas"}</span>
+          </div>
+          <div>
+            <Zap size={20} />
+            <span>{isKeto ? "Modo cetosis" : "Modo normal"}</span>
           </div>
         </div>
       </section>
@@ -95,26 +107,34 @@ export function Dashboard({
       </section>
 
       <section className="macro-strip">
-        <div>
-          <span>Proteina</span>
-          <strong>{Math.round(totals.day.protein)}g / {macroTargets.protein}g</strong>
-        </div>
-        <div>
-          <span>Carbos</span>
-          <strong>{Math.round(totals.day.carbs)}g / {macroTargets.carbs}g</strong>
-        </div>
-        <div>
-          <span>Grasas</span>
-          <strong>{Math.round(totals.day.fat)}g / {macroTargets.fat}g</strong>
-        </div>
+        {macroRows.map((row) => {
+          const delta = Math.round(row.value - row.target);
+          const deltaLabel = delta > 0 ? `+${delta}` : `${delta}`;
+
+          return (
+            <div key={row.label}>
+              <span>{row.label}</span>
+              <strong>{Math.round(row.value)}{row.unit} / {row.target}{row.unit}</strong>
+              <small className={delta > 0 ? "over-target" : "under-target"}>{deltaLabel}{row.unit}</small>
+            </div>
+          );
+        })}
       </section>
 
       <section className="content-grid">
         <div className="panel chart-panel">
           <div className="panel-title">
             <Activity size={20} />
-            <h2>Macros de hoy</h2>
+            <h2>{isKeto ? "Cetosis y deficit" : "Macros de hoy"}</h2>
           </div>
+          {isKeto ? (
+            <div className="keto-insight">
+              <span>Carbos maximos: {macroTargets.carbLimit}g</span>
+              <span>Proteina por masa magra: {macroTargets.protein}g</span>
+              <span>Energia estimada desde deficit: {fatEnergyEstimate} kcal</span>
+              <strong>Equivale aprox. a {bodyFatBurnedGrams}g de grasa corporal</strong>
+            </div>
+          ) : null}
           <MacroChart consumed={totals.day} targets={macroTargets} />
         </div>
 

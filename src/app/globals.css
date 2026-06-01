@@ -194,6 +194,7 @@ h2 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
+  overflow-x: auto;
 }
 
 .macro-strip {
@@ -201,12 +202,14 @@ h2 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
+  overflow-x: auto;
 }
 
 .summary-strip div,
 .macro-strip div {
   display: grid;
   gap: 6px;
+  min-width: 180px;
   border-radius: 8px;
   padding: 16px;
 }
@@ -220,6 +223,18 @@ h2 {
 .summary-strip strong,
 .macro-strip strong {
   font-size: 1.25rem;
+}
+
+.macro-strip small {
+  font-weight: 850;
+}
+
+.under-target {
+  color: var(--accent-strong);
+}
+
+.over-target {
+  color: var(--danger);
 }
 
 .content-grid {
@@ -252,6 +267,34 @@ h2 {
 .chart-wrap {
   height: 280px;
   min-width: 0;
+}
+
+.chart-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.keto-insight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 4px;
+}
+
+.keto-insight span,
+.keto-insight strong {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  padding: 12px;
+  color: var(--text);
+}
+
+.keto-insight span {
+  color: var(--muted);
+  font-weight: 750;
 }
 
 .form-grid {
@@ -366,10 +409,16 @@ select:focus {
 @media (max-width: 1100px) {
   .content-grid,
   .hero-band,
-  .gauge-grid,
-  .summary-strip,
-  .macro-strip {
+  .gauge-grid {
     grid-template-columns: 1fr;
+  }
+
+  .summary-strip {
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+  }
+
+  .macro-strip {
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
   }
 
   .hero-stats {
@@ -383,6 +432,10 @@ select:focus {
   .meal-edit {
     min-width: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .keto-insight {
+    grid-template-columns: 1fr;
   }
 }
 

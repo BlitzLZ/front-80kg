@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   aggregateMeals,
   calculateDailyTarget,
+  calculateDietMacroTargets,
   calculateMacroTargets,
   calculatePeriodTarget,
   countDaysInRange,
@@ -10,6 +11,7 @@ import {
   startOfDay,
   startOfNextDay,
   type ActivityLevel,
+  type DietMode,
   type Sex,
 } from "@/lib/nutrition";
 
@@ -43,9 +45,14 @@ export default async function Home() {
         activityLevel: profile.activityLevel as ActivityLevel,
       })
     : 0;
-  const macroTargets = targetCalories
-    ? calculateMacroTargets(targetCalories)
-    : { protein: 0, carbs: 0, fat: 0 };
+  const macroTargets = profile && targetCalories
+    ? calculateDietMacroTargets({
+        mode: (profile.dietMode ?? "normal") as DietMode,
+        dailyCalories: targetCalories,
+        weightKg: profile.weightKg,
+        bodyFatPercent: profile.bodyFatPercent ?? 30,
+      })
+    : { ...calculateMacroTargets(0), mode: "normal" as const, carbLimit: 0, proteinBasis: "calorie_split" as const, fatBasis: "calorie_split" as const };
 
   const totals = {
     day: aggregateMeals(meals, ranges.day),

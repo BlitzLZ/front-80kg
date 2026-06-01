@@ -4,6 +4,7 @@ import {
   calculateBmr,
   calculateDailyTarget,
   calculateDeficit,
+  calculateDietMacroTargets,
   calculateMacroTargets,
   calculatePeriodTarget,
   countDaysInRange,
@@ -43,6 +44,44 @@ describe("nutrition calculations", () => {
       protein: 180,
       carbs: 240,
       fat: 80,
+    });
+  });
+
+  it("calculates normal diet macro targets", () => {
+    expect(
+      calculateDietMacroTargets({
+        mode: "normal",
+        dailyCalories: 2400,
+        weightKg: 80,
+        bodyFatPercent: 30,
+      }),
+    ).toEqual({
+      protein: 180,
+      carbs: 240,
+      fat: 80,
+      mode: "normal",
+      carbLimit: 240,
+      proteinBasis: "calorie_split",
+      fatBasis: "calorie_split",
+    });
+  });
+
+  it("calculates keto targets with low carbs and lean-mass protein", () => {
+    expect(
+      calculateDietMacroTargets({
+        mode: "keto",
+        dailyCalories: 2400,
+        weightKg: 80,
+        bodyFatPercent: 30,
+      }),
+    ).toEqual({
+      protein: 67,
+      carbs: 25,
+      fat: 226,
+      mode: "keto",
+      carbLimit: 25,
+      proteinBasis: "lean_mass",
+      fatBasis: "remaining_calories_cap",
     });
   });
 

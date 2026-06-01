@@ -37,6 +37,17 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           <option value="very_active">Muy activo</option>
         </select>
       </label>
+      <label className="wide">
+        Modo dieta
+        <select name="dietMode" defaultValue={profile?.dietMode ?? "normal"}>
+          <option value="normal">Normal</option>
+          <option value="keto">Sin carbos / cetosis</option>
+        </select>
+      </label>
+      <label className="wide">
+        Grasa corporal %
+        <input name="bodyFatPercent" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" defaultValue={profile?.bodyFatPercent ?? 30} />
+      </label>
       <button className="button wide" type="submit">Guardar metricas</button>
     </form>
   );
