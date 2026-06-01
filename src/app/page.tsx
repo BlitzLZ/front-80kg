@@ -1,4 +1,7 @@
+import { cookies } from "next/headers";
 import { Dashboard } from "@/components/Dashboard";
+import { LoginScreen } from "@/components/LoginScreen";
+import { AUTH_COOKIE_NAME, hashSessionToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   aggregateMeals,
@@ -17,7 +20,45 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
+type HomeProps = {
+  searchParams?: Promise<{
+    login?: string;
+  }>;
+};
+
+async function getAuthenticatedUser() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+
+  if (!token) {
+    return null;
+  }
+
+  const session = await prisma.deviceSession.findUnique({
+    where: { tokenHash: hashSessionToken(token) },
+    include: { user: true },
+  });
+
+  if (!session) {
+    return null;
+  }
+
+  await prisma.deviceSession.update({
+    where: { id: session.id },
+    data: { lastSeenAt: new Date() },
+  });
+
+  return session.user;
+}
+
+export default async function Home({ searchParams }: HomeProps) {
+  const user = await getAuthenticatedUser();
+  const params = await searchParams;
+
+  if (!user) {
+    return <LoginScreen invalid={params?.login === "invalid"} />;
+  }
+
   const now = new Date();
   const ranges = getDashboardRanges(now);
   const [profile, meals, allMeals] = await Promise.all([

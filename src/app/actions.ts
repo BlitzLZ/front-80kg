@@ -1,7 +1,16 @@
 "use server";
 
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import {
+  ADMIN_USERNAME,
+  AUTH_COOKIE_NAME,
+  generateSessionToken,
+  hashSessionToken,
+  isAdminCredentials,
+} from "@/lib/auth";
 import { parseDecimalInput, type ActivityLevel, type DietMode, type Sex } from "@/lib/nutrition";
 
 const activityLevels = ["sedentary", "light", "moderate", "active", "very_active"] as const;
@@ -49,7 +58,85 @@ function parseMealDate(formData: FormData): Date {
   return eatenAt;
 }
 
+export async function login(formData: FormData) {
+  const username = String(formData.get("username") ?? "");
+  const password = String(formData.get("password") ?? "");
+
+  if (!isAdminCredentials(username, password)) {
+    redirect("/?login=invalid");
+  }
+
+  const requestHeaders = await headers();
+  const deviceLabel = requestHeaders.get("user-agent")?.slice(0, 180) ?? "Unknown device";
+  const token = generateSessionToken();
+  const tokenHash = hashSessionToken(token);
+
+  const user = await prisma.user.upsert({
+    where: { username: ADMIN_USERNAME },
+    create: { username: ADMIN_USERNAME },
+    update: {},
+  });
+
+  await prisma.deviceSession.create({
+    data: {
+      userId: user.id,
+      tokenHash,
+      deviceLabel,
+    },
+  });
+
+  const cookieStore = await cookies();
+  cookieStore.set(AUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+
+  redirect("/");
+}
+
+export async function logout() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+
+  if (token) {
+    await prisma.deviceSession.deleteMany({
+      where: { tokenHash: hashSessionToken(token) },
+    });
+  }
+
+  cookieStore.delete(AUTH_COOKIE_NAME);
+  redirect("/");
+}
+
+async function requireAuthenticatedSession() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+
+  if (!token) {
+    redirect("/");
+  }
+
+  const session = await prisma.deviceSession.findUnique({
+    where: { tokenHash: hashSessionToken(token) },
+  });
+
+  if (!session) {
+    cookieStore.delete(AUTH_COOKIE_NAME);
+    redirect("/");
+  }
+
+  await prisma.deviceSession.update({
+    where: { id: session.id },
+    data: { lastSeenAt: new Date() },
+  });
+}
+
 export async function saveProfile(formData: FormData) {
+  await requireAuthenticatedSession();
+
   const heightCm = readNumber(formData, "heightCm");
   const weightKg = readNumber(formData, "weightKg");
   const age = Math.round(readNumber(formData, "age"));
@@ -73,6 +160,8 @@ export async function saveProfile(formData: FormData) {
 }
 
 export async function createMeal(formData: FormData) {
+  await requireAuthenticatedSession();
+
   const name = String(formData.get("name") ?? "").trim();
   const calories = readNumber(formData, "calories");
   const carbs = readNumber(formData, "carbs");
@@ -104,6 +193,8 @@ export async function createMeal(formData: FormData) {
 }
 
 export async function updateMeal(formData: FormData) {
+  await requireAuthenticatedSession();
+
   const id = Math.round(readNumber(formData, "id"));
   const name = String(formData.get("name") ?? "").trim();
   const calories = readNumber(formData, "calories");
@@ -137,6 +228,8 @@ export async function updateMeal(formData: FormData) {
 }
 
 export async function deleteMeal(formData: FormData) {
+  await requireAuthenticatedSession();
+
   const id = Math.round(readNumber(formData, "id"));
   await prisma.meal.delete({ where: { id } });
   revalidatePath("/");

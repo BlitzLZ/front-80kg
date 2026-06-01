@@ -44,6 +44,49 @@ select {
   padding: 32px;
 }
 
+.login-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-panel {
+  width: min(460px, 100%);
+  border: 1px solid rgba(217, 226, 236, 0.82);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow);
+  padding: 28px;
+}
+
+.login-panel h1 {
+  font-size: clamp(2.2rem, 8vw, 4rem);
+}
+
+.login-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--surface-strong);
+  color: var(--accent-strong);
+  margin-bottom: 18px;
+}
+
+.login-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.login-error {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 800;
+}
+
 .hero-band {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -109,6 +152,10 @@ h2 {
   padding: 12px 14px;
   color: var(--text);
   font-weight: 750;
+}
+
+.hero-stats form {
+  margin: 0;
 }
 
 .hero-stats svg {
@@ -342,6 +389,17 @@ select:focus {
   gap: 8px;
   border: 0;
   border-radius: 8px;
+  cursor: pointer;
+  font-weight: 850;
+}
+
+.logout-button {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--text);
+  color: white;
   cursor: pointer;
   font-weight: 850;
 }

@@ -1,5 +1,6 @@
 import type { Meal, Profile } from "@prisma/client";
 import { Activity, Flame, Scale, Target, Zap } from "lucide-react";
+import { logout } from "@/app/actions";
 import { Gauge } from "@/components/Gauge";
 import { MacroChart } from "@/components/MacroChart";
 import { MealForm } from "@/components/MealForm";
@@ -78,6 +79,9 @@ export function Dashboard({
             <Zap size={20} />
             <span>{isKeto ? "Modo cetosis" : "Modo normal"}</span>
           </div>
+          <form action={logout}>
+            <button className="logout-button" type="submit">Salir</button>
+          </form>
         </div>
       </section>
 
