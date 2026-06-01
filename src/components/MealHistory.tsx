@@ -20,6 +20,7 @@ export function MealHistory({ meals }: MealHistoryProps) {
           String(meal.eatenAt.getDate()).padStart(2, "0"),
         ].join("-");
         const time = meal.eatenAt.toTimeString().slice(0, 5);
+        const deleteFormId = `delete-meal-${meal.id}`;
 
         return (
           <article className="meal-item" key={meal.id}>
@@ -33,12 +34,12 @@ export function MealHistory({ meals }: MealHistoryProps) {
               <input className="date-field" name="date" type="date" defaultValue={date} aria-label="Fecha" required />
               <input className="time-field" name="time" type="time" defaultValue={time} aria-label="Hora" required />
               <button className="small-button" type="submit">Actualizar</button>
-            </form>
-            <form action={deleteMeal}>
-              <input type="hidden" name="id" value={meal.id} />
-              <button className="icon-button" type="submit" aria-label={`Eliminar ${meal.name}`}>
+              <button className="icon-button" type="submit" form={deleteFormId} aria-label={`Eliminar ${meal.name}`}>
                 <Trash2 size={18} />
               </button>
+            </form>
+            <form action={deleteMeal} id={deleteFormId} className="delete-form">
+              <input type="hidden" name="id" value={meal.id} />
             </form>
           </article>
         );
