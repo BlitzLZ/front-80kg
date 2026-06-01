@@ -10,11 +10,11 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     <form action={saveProfile} className="form-grid">
       <label>
         Altura cm
-        <input name="heightCm" type="number" min="100" max="250" step="0.1" defaultValue={profile?.heightCm ?? 180} />
+        <input name="heightCm" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" defaultValue={profile?.heightCm ?? 180} />
       </label>
       <label>
         Peso kg
-        <input name="weightKg" type="number" min="30" max="300" step="0.1" defaultValue={profile?.weightKg ?? 80} />
+        <input name="weightKg" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" defaultValue={profile?.weightKg ?? 80} />
       </label>
       <label>
         Edad

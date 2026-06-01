@@ -2,17 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { type ActivityLevel, type Sex } from "@/lib/nutrition";
+import { parseDecimalInput, type ActivityLevel, type Sex } from "@/lib/nutrition";
 
 const activityLevels = ["sedentary", "light", "moderate", "active", "very_active"] as const;
 const sexes = ["male", "female"] as const;
 
 function readNumber(formData: FormData, key: string): number {
-  const value = Number(formData.get(key));
-  if (!Number.isFinite(value)) {
-    throw new Error(`Invalid number for ${key}`);
-  }
-  return value;
+  return parseDecimalInput(formData.get(key));
 }
 
 function validateRange(value: number, min: number, max: number, label: string) {
@@ -106,6 +102,12 @@ export async function updateMeal(formData: FormData) {
 
   if (name.length < 2) {
     throw new Error("Meal name is required");
+  }
+
+  for (const [label, value] of Object.entries({ calories, carbs, protein, fat })) {
+    if (value < 0) {
+      throw new Error(`${label} cannot be negative`);
+    }
   }
 
   await prisma.meal.update({

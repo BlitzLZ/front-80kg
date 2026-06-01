@@ -14,20 +14,24 @@ export function MealHistory({ meals }: MealHistoryProps) {
   return (
     <div className="meal-list">
       {meals.map((meal) => {
-        const date = meal.eatenAt.toISOString().slice(0, 10);
+        const date = [
+          meal.eatenAt.getFullYear(),
+          String(meal.eatenAt.getMonth() + 1).padStart(2, "0"),
+          String(meal.eatenAt.getDate()).padStart(2, "0"),
+        ].join("-");
         const time = meal.eatenAt.toTimeString().slice(0, 5);
 
         return (
           <article className="meal-item" key={meal.id}>
             <form action={updateMeal} className="meal-edit">
               <input type="hidden" name="id" value={meal.id} />
-              <input name="name" defaultValue={meal.name} aria-label="Nombre comida" />
-              <input name="calories" type="number" min="0" step="1" defaultValue={meal.calories} aria-label="Kcal" />
-              <input name="carbs" type="number" min="0" step="0.1" defaultValue={meal.carbs} aria-label="Carbos" />
-              <input name="protein" type="number" min="0" step="0.1" defaultValue={meal.protein} aria-label="Proteina" />
-              <input name="fat" type="number" min="0" step="0.1" defaultValue={meal.fat} aria-label="Grasas" />
-              <input name="date" type="date" defaultValue={date} aria-label="Fecha" />
-              <input name="time" type="time" defaultValue={time} aria-label="Hora" />
+              <input name="name" defaultValue={meal.name} aria-label="Nombre comida" required />
+              <input name="calories" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" defaultValue={meal.calories} aria-label="Kcal" required />
+              <input name="carbs" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" defaultValue={meal.carbs} aria-label="Carbos" required />
+              <input name="protein" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" defaultValue={meal.protein} aria-label="Proteina" required />
+              <input name="fat" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" defaultValue={meal.fat} aria-label="Grasas" required />
+              <input className="date-field" name="date" type="date" defaultValue={date} aria-label="Fecha" required />
+              <input className="time-field" name="time" type="time" defaultValue={time} aria-label="Hora" required />
               <button className="small-button" type="submit">Actualizar</button>
             </form>
             <form action={deleteMeal}>

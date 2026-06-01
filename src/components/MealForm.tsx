@@ -7,7 +7,11 @@ type MealFormProps = {
 
 export function MealForm({ today }: MealFormProps) {
   const date = new Date(today);
-  const dateValue = date.toISOString().slice(0, 10);
+  const dateValue = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
   const timeValue = date.toTimeString().slice(0, 5);
 
   return (
@@ -18,19 +22,19 @@ export function MealForm({ today }: MealFormProps) {
       </label>
       <label>
         Kcal
-        <input name="calories" type="number" min="0" step="1" required />
+        <input name="calories" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" required />
       </label>
       <label>
         Carbos g
-        <input name="carbs" type="number" min="0" step="0.1" required />
+        <input name="carbs" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" required />
       </label>
       <label>
         Proteina g
-        <input name="protein" type="number" min="0" step="0.1" required />
+        <input name="protein" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" required />
       </label>
       <label>
         Grasas g
-        <input name="fat" type="number" min="0" step="0.1" required />
+        <input name="fat" type="text" inputMode="decimal" pattern="[0-9]+([,.][0-9]+)?" required />
       </label>
       <label>
         Fecha

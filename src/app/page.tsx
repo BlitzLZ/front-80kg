@@ -4,7 +4,11 @@ import {
   aggregateMeals,
   calculateDailyTarget,
   calculateMacroTargets,
+  calculatePeriodTarget,
+  countDaysInRange,
   getDashboardRanges,
+  startOfDay,
+  startOfNextDay,
   type ActivityLevel,
   type Sex,
 } from "@/lib/nutrition";
@@ -14,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const now = new Date();
   const ranges = getDashboardRanges(now);
-  const [profile, meals] = await Promise.all([
+  const [profile, meals, allMeals] = await Promise.all([
     prisma.profile.findUnique({ where: { id: 1 } }),
     prisma.meal.findMany({
       where: {
@@ -23,6 +27,9 @@ export default async function Home() {
           lt: ranges.month.end,
         },
       },
+      orderBy: { eatenAt: "desc" },
+    }),
+    prisma.meal.findMany({
       orderBy: { eatenAt: "desc" },
     }),
   ]);
@@ -45,6 +52,15 @@ export default async function Home() {
     week: aggregateMeals(meals, ranges.week),
     month: aggregateMeals(meals, ranges.month),
   };
+  const totalRange = allMeals.length
+    ? {
+        start: startOfDay(allMeals[allMeals.length - 1].eatenAt),
+        end: startOfNextDay(now),
+      }
+    : ranges.day;
+  const totalDays = Math.max(1, countDaysInRange(totalRange));
+  const allTimeTotal = aggregateMeals(allMeals, totalRange);
+  const totalTarget = calculatePeriodTarget(targetCalories, "day", now) * totalDays;
 
   return (
     <Dashboard
@@ -53,6 +69,8 @@ export default async function Home() {
       targetCalories={targetCalories}
       macroTargets={macroTargets}
       totals={totals}
+      allTimeTotal={allTimeTotal}
+      totalTarget={totalTarget}
       today={now.toISOString()}
     />
   );

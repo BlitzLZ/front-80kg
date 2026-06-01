@@ -3,8 +3,12 @@ import {
   aggregateMeals,
   calculateBmr,
   calculateDailyTarget,
+  calculateDeficit,
   calculateMacroTargets,
+  calculatePeriodTarget,
+  countDaysInRange,
   getActivityFactor,
+  parseDecimalInput,
   type MealLike,
 } from "./nutrition";
 
@@ -40,6 +44,37 @@ describe("nutrition calculations", () => {
       carbs: 240,
       fat: 80,
     });
+  });
+
+  it("calculates period targets for full day, week, and month", () => {
+    const date = new Date("2026-06-15T12:00:00.000Z");
+
+    expect(calculatePeriodTarget(2500, "day", date)).toBe(2500);
+    expect(calculatePeriodTarget(2500, "week", date)).toBe(17500);
+    expect(calculatePeriodTarget(2500, "month", date)).toBe(75000);
+  });
+
+  it("calculates calorie deficit as target minus consumed", () => {
+    expect(calculateDeficit(2500, 1900)).toBe(600);
+    expect(calculateDeficit(2500, 2700)).toBe(-200);
+  });
+
+  it("counts calendar days in an inclusive/exclusive range", () => {
+    expect(
+      countDaysInRange({
+        start: new Date("2026-06-01T00:00:00.000Z"),
+        end: new Date("2026-06-04T00:00:00.000Z"),
+      }),
+    ).toBe(3);
+  });
+
+  it("parses decimal inputs with dot or comma separators", () => {
+    expect(parseDecimalInput("67.5")).toBe(67.5);
+    expect(parseDecimalInput("67,5")).toBe(67.5);
+  });
+
+  it("rejects empty decimal inputs", () => {
+    expect(() => parseDecimalInput("")).toThrow("Invalid decimal number");
   });
 });
 

@@ -29,6 +29,8 @@ export type DateRange = {
   end: Date;
 };
 
+export type Period = "day" | "week" | "month";
+
 export const activityFactors: Record<ActivityLevel, number> = {
   sedentary: 1.2,
   light: 1.375,
@@ -70,6 +72,46 @@ export function aggregateMeals(meals: MealLike[], range: DateRange): MacroTotals
       }),
       { calories: 0, carbs: 0, protein: 0, fat: 0 },
     );
+}
+
+export function parseDecimalInput(value: FormDataEntryValue | null): number {
+  const normalized = String(value ?? "").trim().replace(",", ".");
+  if (!normalized) {
+    throw new Error("Invalid decimal number");
+  }
+
+  const parsed = Number(normalized);
+
+  if (!Number.isFinite(parsed)) {
+    throw new Error("Invalid decimal number");
+  }
+
+  return parsed;
+}
+
+export function daysInMonth(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+}
+
+export function calculatePeriodTarget(dailyTarget: number, period: Period, date: Date): number {
+  if (period === "day") {
+    return dailyTarget;
+  }
+
+  if (period === "week") {
+    return dailyTarget * 7;
+  }
+
+  return dailyTarget * daysInMonth(date);
+}
+
+export function calculateDeficit(target: number, consumed: number): number {
+  return Math.round(target - consumed);
+}
+
+export function countDaysInRange(range: DateRange): number {
+  const millisecondsPerDay = 24 * 60 * 60 * 1000;
+  return Math.max(0, Math.ceil((startOfDay(range.end).getTime() - startOfDay(range.start).getTime()) / millisecondsPerDay));
 }
 
 export function startOfDay(date: Date): Date {

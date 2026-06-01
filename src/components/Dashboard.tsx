@@ -5,7 +5,7 @@ import { MacroChart } from "@/components/MacroChart";
 import { MealForm } from "@/components/MealForm";
 import { MealHistory } from "@/components/MealHistory";
 import { ProfileForm } from "@/components/ProfileForm";
-import type { MacroTotals } from "@/lib/nutrition";
+import { calculateDeficit, calculatePeriodTarget, type MacroTotals } from "@/lib/nutrition";
 
 type DashboardProps = {
   profile: Profile | null;
@@ -17,6 +17,8 @@ type DashboardProps = {
     week: MacroTotals;
     month: MacroTotals;
   };
+  allTimeTotal: MacroTotals;
+  totalTarget: number;
   today: string;
 };
 
@@ -26,12 +28,20 @@ export function Dashboard({
   targetCalories,
   macroTargets,
   totals,
+  allTimeTotal,
+  totalTarget,
   today,
 }: DashboardProps) {
-  const dayTarget = targetCalories || 1;
-  const weekTarget = targetCalories * 7 || 1;
-  const monthTarget = targetCalories * new Date(today).getDate() || 1;
-  const remaining = Math.max(0, targetCalories - totals.day.calories);
+  const currentDate = new Date(today);
+  const dayTarget = calculatePeriodTarget(targetCalories, "day", currentDate) || 1;
+  const weekTarget = calculatePeriodTarget(targetCalories, "week", currentDate) || 1;
+  const monthTarget = calculatePeriodTarget(targetCalories, "month", currentDate) || 1;
+  const deficits = {
+    day: calculateDeficit(dayTarget, totals.day.calories),
+    week: calculateDeficit(weekTarget, totals.week.calories),
+    month: calculateDeficit(monthTarget, totals.month.calories),
+    total: calculateDeficit(totalTarget, allTimeTotal.calories),
+  };
 
   return (
     <main className="app-shell">
@@ -67,9 +77,24 @@ export function Dashboard({
 
       <section className="summary-strip">
         <div>
-          <span>Restante hoy</span>
-          <strong>{remaining} kcal</strong>
+          <span>Deficit hoy</span>
+          <strong>{deficits.day} kcal</strong>
         </div>
+        <div>
+          <span>Deficit semana</span>
+          <strong>{deficits.week} kcal</strong>
+        </div>
+        <div>
+          <span>Deficit mes</span>
+          <strong>{deficits.month} kcal</strong>
+        </div>
+        <div>
+          <span>Deficit total</span>
+          <strong>{deficits.total} kcal</strong>
+        </div>
+      </section>
+
+      <section className="macro-strip">
         <div>
           <span>Proteina</span>
           <strong>{Math.round(totals.day.protein)}g / {macroTargets.protein}g</strong>

@@ -93,6 +93,7 @@ h2 {
 
 .hero-stats div,
 .summary-strip div,
+.macro-strip div,
 .panel,
 .gauge-card {
   background: rgba(255, 255, 255, 0.88);
@@ -195,19 +196,29 @@ h2 {
   margin-bottom: 20px;
 }
 
-.summary-strip div {
+.macro-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.summary-strip div,
+.macro-strip div {
   display: grid;
   gap: 6px;
   border-radius: 8px;
   padding: 16px;
 }
 
-.summary-strip span {
+.summary-strip span,
+.macro-strip span {
   color: var(--muted);
   font-size: 0.86rem;
 }
 
-.summary-strip strong {
+.summary-strip strong,
+.macro-strip strong {
   font-size: 1.25rem;
 }
 
@@ -225,6 +236,7 @@ h2 {
 .chart-panel,
 .history-panel {
   grid-column: span 1;
+  overflow: hidden;
 }
 
 .panel-title {
@@ -314,6 +326,8 @@ select:focus {
 .meal-list {
   display: grid;
   gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
 }
 
 .meal-item {
@@ -327,12 +341,21 @@ select:focus {
 
 .meal-edit {
   display: grid;
-  grid-template-columns: minmax(150px, 1.2fr) repeat(4, minmax(70px, 0.55fr)) minmax(120px, 0.8fr) minmax(96px, 0.6fr) auto;
+  min-width: 980px;
+  grid-template-columns: minmax(170px, 1.2fr) repeat(4, minmax(80px, 0.55fr)) minmax(150px, 0.9fr) minmax(110px, 0.65fr) auto;
   gap: 8px;
 }
 
 .meal-edit input {
   padding: 9px 10px;
+}
+
+.date-field {
+  min-width: 150px;
+}
+
+.time-field {
+  min-width: 110px;
 }
 
 .empty-state {
@@ -344,7 +367,8 @@ select:focus {
   .content-grid,
   .hero-band,
   .gauge-grid,
-  .summary-strip {
+  .summary-strip,
+  .macro-strip {
     grid-template-columns: 1fr;
   }
 
@@ -357,6 +381,7 @@ select:focus {
   }
 
   .meal-edit {
+    min-width: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
